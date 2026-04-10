@@ -1,4 +1,4 @@
-
+<!-- 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--font-sans)}
@@ -406,5 +406,589 @@ function navigate(dir) { goTo(current + dir); }
 document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && current < slides.length - 1) navigate(1);
   if (e.key === 'ArrowLeft' && current > 0) navigate(-1);
+});
+</script> -->
+
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.ppt{width:100%;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.slide{display:none;min-height:420px;flex-direction:column}
+.slide.active{display:flex}
+.slide-header{padding:18px 24px 14px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:12px}
+.q-badge{background:#1D9E75;color:#fff;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.slide-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.slide-body{padding:20px 24px;flex:1}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-top:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.nav button{background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 14px;font-size:13px;cursor:pointer;color:var(--color-text-primary)}
+.nav button:hover{background:var(--color-background-secondary)}
+.nav button:disabled{opacity:0.3;cursor:default}
+.slide-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:220px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--color-border-secondary);cursor:pointer}
+.dot.active{background:#1D9E75}
+.slide-num{font-size:12px;color:var(--color-text-secondary)}
+
+.title-slide-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px;text-align:center;gap:10px}
+.ev-icon{width:52px;height:52px;background:#E1F5EE;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 6px}
+.main-title{font-size:26px;font-weight:500;color:var(--color-text-primary);line-height:1.2}
+.main-sub{font-size:14px;color:var(--color-text-secondary);margin-top:2px}
+.topic-pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.pill{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:20px;padding:4px 13px;font-size:12px;color:var(--color-text-secondary)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col-card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px 16px;border:0.5px solid var(--color-border-tertiary)}
+.col-card h3{font-size:13px;font-weight:500;margin-bottom:10px;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.col-card.green h3{color:#0F6E56}
+.col-card.blue h3{color:#185FA5}
+.point{display:flex;gap:8px;margin-bottom:7px;font-size:12.5px;color:var(--color-text-secondary);line-height:1.4}
+.dot-green{width:6px;height:6px;border-radius:50%;background:#1D9E75;margin-top:4px;flex-shrink:0}
+.dot-blue{width:6px;height:6px;border-radius:50%;background:#378ADD;margin-top:4px;flex-shrink:0}
+
+.triple-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.constraint-card{border-radius:var(--border-radius-lg);padding:14px 16px;border:0.5px solid var(--color-border-tertiary)}
+.constraint-card.scope{background:#E1F5EE;border-color:#9FE1CB}
+.constraint-card.time{background:#E6F1FB;border-color:#B5D4F4}
+.constraint-card.cost{background:#FAEEDA;border-color:#FAC775}
+.constraint-card h3{font-size:13px;font-weight:500;margin-bottom:8px}
+.scope h3{color:#0F6E56}.time h3{color:#185FA5}.cost h3{color:#854F0B}
+.constraint-item{font-size:12px;color:var(--color-text-secondary);margin-bottom:5px;line-height:1.4}
+
+.center-note{text-align:center;font-size:12px;color:var(--color-text-secondary);margin-top:14px;padding:8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)}
+
+.lifecycle{display:flex;gap:0;align-items:stretch;margin-bottom:12px}
+.phase{flex:1;position:relative}
+.phase-box{padding:12px 12px 14px;border:0.5px solid var(--color-border-tertiary);border-right:none;background:var(--color-background-secondary);height:100%}
+.phase:first-child .phase-box{border-radius:var(--border-radius-md) 0 0 var(--border-radius-md)}
+.phase:last-child .phase-box{border-right:0.5px solid var(--color-border-tertiary);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.phase-num{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:6px}
+.phase-name{font-size:12.5px;font-weight:500;margin-bottom:4px;color:var(--color-text-primary)}
+.phase-dur{font-size:10.5px;color:var(--color-text-secondary);margin-bottom:8px}
+.phase-item{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;padding-left:10px;position:relative;line-height:1.3}
+.phase-item::before{content:"·";position:absolute;left:2px}
+
+.roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:12px 14px;display:flex;gap:10px}
+.role-icon{width:32px;height:32px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.role-text h4{font-size:12.5px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.role-text p{font-size:11.5px;color:var(--color-text-secondary);line-height:1.4}
+
+.matrix-wrap{overflow-x:auto}
+.matrix-table{width:100%;border-collapse:collapse;font-size:12px}
+.matrix-table th,.matrix-table td{border:0.5px solid var(--color-border-tertiary);padding:8px 10px;text-align:center}
+.matrix-table th{font-weight:500;font-size:11px}
+.th-proj{background:#E1F5EE;color:#0F6E56}
+.th-dept{background:#E6F1FB;color:#185FA5}
+.td-proj{background:var(--color-background-secondary);font-weight:500;font-size:11px}
+.td-cell{color:var(--color-text-secondary)}
+.matrix-note{margin-top:12px;font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);padding:10px 14px;border-radius:var(--border-radius-md);border-left:3px solid #1D9E75}
+
+.conflict-list{display:flex;flex-direction:column;gap:8px}
+.conflict-row{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:var(--border-radius-md);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.conflict-side{padding:10px 14px;font-size:12px}
+.conflict-side h4{font-size:12px;font-weight:500;margin-bottom:3px}
+.conflict-side p{color:var(--color-text-secondary);line-height:1.4;font-size:11.5px}
+.conf-left{background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary)}
+.conf-right{background:#E1F5EE}
+.conf-right h4{color:#0F6E56}
+
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.summary-card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:12px}
+.summary-card .sq{font-size:10px;font-weight:500;color:#0F6E56;background:#E1F5EE;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:6px}
+.summary-card h4{font-size:12.5px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.summary-card p{font-size:11.5px;color:var(--color-text-secondary);line-height:1.4}
+
+/* Risk slide */
+.risk-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
+.risk-table th{background:var(--color-background-secondary);font-weight:500;font-size:11px;padding:8px 10px;border:0.5px solid var(--color-border-tertiary);text-align:left}
+.risk-table td{padding:8px 10px;border:0.5px solid var(--color-border-tertiary);font-size:11.5px;color:var(--color-text-secondary);vertical-align:top}
+.badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.badge-high{background:#FCEBEB;color:#A32D2D}
+.badge-med{background:#FAEEDA;color:#854F0B}
+.badge-low{background:#E1F5EE;color:#0F6E56}
+
+/* Stakeholder slide */
+.sh-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sh-card{border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:12px 14px}
+.sh-card h4{font-size:12.5px;font-weight:500;margin-bottom:6px}
+.sh-card p{font-size:11.5px;color:var(--color-text-secondary);line-height:1.4;margin-bottom:4px}
+.sh-tag{font-size:10px;padding:2px 8px;border-radius:20px;display:inline-block;margin-top:4px}
+
+/* WBS slide */
+.wbs-root{display:flex;flex-direction:column;align-items:center;gap:0}
+.wbs-top{background:#E1F5EE;border:0.5px solid #9FE1CB;border-radius:var(--border-radius-md);padding:7px 22px;font-size:13px;font-weight:500;color:#0F6E56;margin-bottom:0}
+.wbs-line-v{width:1px;height:16px;background:var(--color-border-secondary);margin:0 auto}
+.wbs-row{display:flex;gap:10px;justify-content:center;position:relative;width:100%}
+.wbs-row::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:var(--color-border-secondary)}
+.wbs-branch{display:flex;flex-direction:column;align-items:center;gap:0;flex:1}
+.wbs-branch-line{width:1px;height:14px;background:var(--color-border-secondary)}
+.wbs-node{border-radius:var(--border-radius-md);padding:6px 8px;font-size:11px;font-weight:500;text-align:center;border:0.5px solid var(--color-border-tertiary)}
+.wbs-sub{display:flex;flex-direction:column;gap:4px;margin-top:8px;width:100%;padding:0 2px}
+.wbs-leaf{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:4px 7px;font-size:10.5px;color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+</style>
+
+<div class="ppt">
+
+<!-- SLIDE 0: Title -->
+<div class="slide active" id="slide-0">
+<div class="slide-body" style="display:flex;align-items:center;justify-content:center;padding:30px 24px">
+<div class="title-slide-inner">
+  <div class="ev-icon">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+  </div>
+  <div class="main-title">Smart EV Charging Network<br>Startup — Pune</div>
+  <div class="main-sub">Project Management Case Study &nbsp;·&nbsp; Group Presentation &nbsp;·&nbsp; 10 Members</div>
+  <div class="topic-pills">
+    <span class="pill">Q1: Project vs Operations</span>
+    <span class="pill">Q2: Triple Constraints</span>
+    <span class="pill">Q3: Project Life Cycle</span>
+    <span class="pill">Q4: PM Role</span>
+    <span class="pill">Q5: Matrix Structure</span>
+    <span class="pill">Q6: Conflicts</span>
+    <span class="pill">Q7: Risk Register</span>
+    <span class="pill">Q8: Stakeholders</span>
+    <span class="pill">Q9: WBS</span>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 1: Q1 Project vs Operations -->
+<div class="slide" id="slide-1">
+<div class="slide-header"><span class="q-badge">Q1</span><span class="slide-title">Define the project & differentiate from operations</span></div>
+<div class="slide-body">
+<div class="two-col">
+  <div class="col-card green">
+    <h3>Project — Launching the EV Network</h3>
+    <div class="point"><span class="dot-green"></span><span>Temporary & unique — has a defined start and end</span></div>
+    <div class="point"><span class="dot-green"></span><span>Goal: Install 50+ EV charging stations across Pune</span></div>
+    <div class="point"><span class="dot-green"></span><span>Specific deliverables: stations, mobile app, dashboard</span></div>
+    <div class="point"><span class="dot-green"></span><span>Fixed budget: ₹5 Crore over 18 months</span></div>
+    <div class="point"><span class="dot-green"></span><span>Team: PM, engineers, site planners, vendors</span></div>
+    <div class="point"><span class="dot-green"></span><span>Ends once the network is deployed & operational</span></div>
+  </div>
+  <div class="col-card blue">
+    <h3>Operations — Running the Network</h3>
+    <div class="point"><span class="dot-blue"></span><span>Ongoing, continuous, repetitive — no end date</span></div>
+    <div class="point"><span class="dot-blue"></span><span>Goal: Keep all 50 stations running 24/7</span></div>
+    <div class="point"><span class="dot-blue"></span><span>Deliverables: Monthly uptime reports, billing data</span></div>
+    <div class="point"><span class="dot-blue"></span><span>Annual operational budget — replenished each year</span></div>
+    <div class="point"><span class="dot-blue"></span><span>Team: Maintenance crew, support staff, billing team</span></div>
+    <div class="point"><span class="dot-blue"></span><span>Continues indefinitely once the project ends</span></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 2: Q2 Triple Constraints -->
+<div class="slide" id="slide-2">
+<div class="slide-header"><span class="q-badge">Q2</span><span class="slide-title">Triple constraints — scope, time & cost</span></div>
+<div class="slide-body">
+<div class="triple-grid">
+  <div class="constraint-card scope">
+    <h3>Scope — What will be delivered?</h3>
+    <div class="constraint-item">Install 50 EV charging stations across Pune</div>
+    <div class="constraint-item">Cover malls, offices, highways & residential hubs</div>
+    <div class="constraint-item">Integrate mobile app for real-time slot booking</div>
+    <div class="constraint-item">24/7 monitoring dashboard & payment gateway</div>
+    <div class="constraint-item">Scope creep risk: adding extra stations mid-project</div>
+  </div>
+  <div class="constraint-card time">
+    <h3>Time — By when?</h3>
+    <div class="constraint-item">Total Duration: 18 months</div>
+    <div class="constraint-item">Phase 1 — Site survey: Month 1–2</div>
+    <div class="constraint-item">Phase 2 — Installation: Month 3–14</div>
+    <div class="constraint-item">Phase 3 — Testing & Launch: Month 15–18</div>
+    <div class="constraint-item">Risk: Permit delays can compress later phases</div>
+  </div>
+  <div class="constraint-card cost">
+    <h3>Cost — At what budget?</h3>
+    <div class="constraint-item">Total Budget: ₹5 Crore</div>
+    <div class="constraint-item">Equipment & Installation: ₹3.2 Cr</div>
+    <div class="constraint-item">Technology & App Dev: ₹0.8 Cr</div>
+    <div class="constraint-item">Permits, Ops & Contingency: ₹1 Cr</div>
+    <div class="constraint-item">Risk: Vendor price hikes can bust cost targets</div>
+  </div>
+</div>
+<div class="center-note">All three constraints are interdependent — changing one impacts the others. The PM must balance all three to deliver quality.</div>
+</div>
+</div>
+
+<!-- SLIDE 3: Q3 Life Cycle -->
+<div class="slide" id="slide-3">
+<div class="slide-header"><span class="q-badge">Q3</span><span class="slide-title">Project life cycle — 4 phases</span></div>
+<div class="slide-body">
+<div class="lifecycle">
+  <div class="phase">
+    <div class="phase-box">
+      <span class="phase-num" style="background:#E1F5EE;color:#0F6E56">Phase 1</span>
+      <div class="phase-name">Initiation</div>
+      <div class="phase-dur">Month 1–2</div>
+      <div class="phase-item">Define project charter</div>
+      <div class="phase-item">Identify stakeholders</div>
+      <div class="phase-item">Feasibility study — Pune EV demand</div>
+      <div class="phase-item">Secure initial funding</div>
+      <div class="phase-item">Define goals & success criteria</div>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="phase-box">
+      <span class="phase-num" style="background:#E6F1FB;color:#185FA5">Phase 2</span>
+      <div class="phase-name">Planning</div>
+      <div class="phase-dur">Month 2–4</div>
+      <div class="phase-item">WBS & project schedule (Gantt)</div>
+      <div class="phase-item">Resource & risk planning</div>
+      <div class="phase-item">Site selection across Pune</div>
+      <div class="phase-item">Vendor negotiations</div>
+      <div class="phase-item">Budget allocation per phase</div>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="phase-box">
+      <span class="phase-num" style="background:#FAEEDA;color:#854F0B">Phase 3</span>
+      <div class="phase-name">Execution</div>
+      <div class="phase-dur">Month 5–16</div>
+      <div class="phase-item">Civil & electrical works</div>
+      <div class="phase-item">Station equipment installation</div>
+      <div class="phase-item">Mobile app development</div>
+      <div class="phase-item">Staff training & onboarding</div>
+      <div class="phase-item">Progress monitoring & reporting</div>
+    </div>
+  </div>
+  <div class="phase">
+    <div class="phase-box">
+      <span class="phase-num" style="background:#EEEDFE;color:#534AB7">Phase 4</span>
+      <div class="phase-name">Closure</div>
+      <div class="phase-dur">Month 17–18</div>
+      <div class="phase-item">Testing & commissioning</div>
+      <div class="phase-item">Final inspections & sign-offs</div>
+      <div class="phase-item">Handover to operations team</div>
+      <div class="phase-item">Lessons learned report</div>
+      <div class="phase-item">Formal project closure</div>
+    </div>
+  </div>
+</div>
+<div class="center-note">Each phase has defined entry/exit criteria. The project moves forward only when the previous phase is approved by the sponsor.</div>
+</div>
+</div>
+
+<!-- SLIDE 4: Q4 PM Role -->
+<div class="slide" id="slide-4">
+<div class="slide-header"><span class="q-badge">Q4</span><span class="slide-title">Role & responsibilities of the project manager</span></div>
+<div class="slide-body">
+<div class="roles-grid">
+  <div class="role-card">
+    <div class="role-icon" style="background:#E1F5EE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+    <div class="role-text"><h4>Scope management</h4><p>Defines deliverables — 50 stations, app, monitoring. Prevents scope creep by controlling change requests.</p></div>
+  </div>
+  <div class="role-card">
+    <div class="role-icon" style="background:#E6F1FB"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+    <div class="role-text"><h4>Schedule management</h4><p>Creates the 18-month Gantt chart, tracks milestones like Phase 1 site surveys, and manages delays.</p></div>
+  </div>
+  <div class="role-card">
+    <div class="role-icon" style="background:#FAEEDA"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#854F0B" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+    <div class="role-text"><h4>Cost management</h4><p>Controls the ₹5 Cr budget, monitors burn rate, approves vendor payments, and manages contingency reserves.</p></div>
+  </div>
+  <div class="role-card">
+    <div class="role-icon" style="background:#FCEBEB"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A32D2D" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+    <div class="role-text"><h4>Risk management</h4><p>Identifies risks like permit delays, vendor failures, and creates mitigation plans with contingency actions.</p></div>
+  </div>
+  <div class="role-card">
+    <div class="role-icon" style="background:#EEEDFE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#534AB7" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+    <div class="role-text"><h4>Stakeholder communication</h4><p>Coordinates with MSEDCL, PCMC, investors & public. Sends weekly status reports and manages expectations.</p></div>
+  </div>
+  <div class="role-card">
+    <div class="role-icon" style="background:#EAF3DE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B6D11" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+    <div class="role-text"><h4>Team leadership</h4><p>Leads cross-functional team of engineers, civil planners, IT developers, and admin — aligning them to one goal.</p></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 5: Q5 Matrix -->
+<div class="slide" id="slide-5">
+<div class="slide-header"><span class="q-badge">Q5</span><span class="slide-title">Matrix organizational structure & its impact</span></div>
+<div class="slide-body">
+<div class="matrix-wrap">
+<table class="matrix-table">
+  <thead>
+    <tr>
+      <th class="th-proj">Projects ↓ / Depts →</th>
+      <th class="th-dept">Engineering</th>
+      <th class="th-dept">IT & App Dev</th>
+      <th class="th-dept">Civil Works</th>
+      <th class="th-dept">Finance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="td-proj">EV Network Pune</td><td class="td-cell">Riya (Engr.)</td><td class="td-cell">Arjun (IT)</td><td class="td-cell">Priya (Civil)</td><td class="td-cell">Neha (Fin.)</td></tr>
+    <tr><td class="td-proj">App Platform</td><td class="td-cell">Dev (Engr.)</td><td class="td-cell">Karan (IT)</td><td class="td-cell">Suresh (Civil)</td><td class="td-cell">Meena (Fin.)</td></tr>
+    <tr><td class="td-proj">Phase 2 City</td><td class="td-cell">Ankit (Engr.)</td><td class="td-cell">Sara (IT)</td><td class="td-cell">Raj (Civil)</td><td class="td-cell">Amit (Fin.)</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="matrix-note">
+  <strong>Impact:</strong> Employees report to both their Functional Manager (dept head) and the Project Manager. This enables flexible resource sharing across projects but creates dual reporting, which can cause priority conflicts. The PM must negotiate resource allocation and resolve clashes between departments.
+</div>
+</div>
+</div>
+
+<!-- SLIDE 6: Q6 Conflicts -->
+<div class="slide" id="slide-6">
+<div class="slide-header"><span class="q-badge">Q6</span><span class="slide-title">Possible conflicts & resolution strategies</span></div>
+<div class="slide-body">
+<div class="conflict-list">
+  <div class="conflict-row">
+    <div class="conflict-side conf-left"><h4>Resource conflict</h4><p>Engineers shared between the EV project & other company projects, causing delays in deliverables.</p></div>
+    <div class="conflict-side conf-right"><h4>Resolution</h4><p>Negotiate with functional managers; use a RACI matrix to clarify ownership and priorities.</p></div>
+  </div>
+  <div class="conflict-row">
+    <div class="conflict-side conf-left"><h4>Regulatory conflict</h4><p>PCMC / MSEDCL permit approvals delayed due to bureaucratic processes, pushing the schedule.</p></div>
+    <div class="conflict-side conf-right"><h4>Resolution</h4><p>Appoint a liaison officer; begin permit applications 3 months before construction starts.</p></div>
+  </div>
+  <div class="conflict-row">
+    <div class="conflict-side conf-left"><h4>Stakeholder conflict</h4><p>Residents oppose station installation at certain locations due to noise and aesthetics concerns.</p></div>
+    <div class="conflict-side conf-right"><h4>Resolution</h4><p>Conduct community meetings; involve local corporators and revise site selection plans.</p></div>
+  </div>
+  <div class="conflict-row">
+    <div class="conflict-side conf-left"><h4>Budget conflict</h4><p>Vendor quotes exceed planned cost and material prices fluctuate mid-project.</p></div>
+    <div class="conflict-side conf-right"><h4>Resolution</h4><p>Include 10% contingency reserve; use competitive bidding and fixed-price contracts.</p></div>
+  </div>
+  <div class="conflict-row">
+    <div class="conflict-side conf-left"><h4>Schedule conflict</h4><p>Civil work delays push electrical installation timelines, risking the go-live date.</p></div>
+    <div class="conflict-side conf-right"><h4>Resolution</h4><p>Fast-track overlapping tasks; re-baseline the schedule with buffer milestones built in.</p></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 7: NEW — Risk Register -->
+<div class="slide" id="slide-7">
+<div class="slide-header"><span class="q-badge" style="background:#A32D2D">Q7</span><span class="slide-title">Risk register — identification, impact & mitigation</span></div>
+<div class="slide-body">
+<table class="risk-table">
+  <thead>
+    <tr>
+      <th style="width:22%">Risk</th>
+      <th style="width:12%">Probability</th>
+      <th style="width:12%">Impact</th>
+      <th style="width:12%">Priority</th>
+      <th style="width:42%">Mitigation strategy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Government permit delays (PCMC / MSEDCL)</td>
+      <td style="text-align:center"><span class="badge badge-high">High</span></td>
+      <td style="text-align:center"><span class="badge badge-high">High</span></td>
+      <td style="text-align:center"><span class="badge badge-high">Critical</span></td>
+      <td>Assign liaison officer; apply 3 months early; maintain approval tracker</td>
+    </tr>
+    <tr>
+      <td>Vendor equipment supply chain failure</td>
+      <td style="text-align:center"><span class="badge badge-med">Medium</span></td>
+      <td style="text-align:center"><span class="badge badge-high">High</span></td>
+      <td style="text-align:center"><span class="badge badge-high">Critical</span></td>
+      <td>Multi-vendor contracts; maintain 20% buffer stock; penalty clauses in agreements</td>
+    </tr>
+    <tr>
+      <td>Cost overrun due to material price hike</td>
+      <td style="text-align:center"><span class="badge badge-med">Medium</span></td>
+      <td style="text-align:center"><span class="badge badge-med">Medium</span></td>
+      <td style="text-align:center"><span class="badge badge-med">Moderate</span></td>
+      <td>Fixed-price contracts; 10% contingency reserve built into budget</td>
+    </tr>
+    <tr>
+      <td>Mobile app development delays</td>
+      <td style="text-align:center"><span class="badge badge-med">Medium</span></td>
+      <td style="text-align:center"><span class="badge badge-med">Medium</span></td>
+      <td style="text-align:center"><span class="badge badge-med">Moderate</span></td>
+      <td>Agile sprints with bi-weekly reviews; engage backup IT vendor</td>
+    </tr>
+    <tr>
+      <td>Community opposition to site locations</td>
+      <td style="text-align:center"><span class="badge badge-low">Low</span></td>
+      <td style="text-align:center"><span class="badge badge-med">Medium</span></td>
+      <td style="text-align:center"><span class="badge badge-low">Low</span></td>
+      <td>Early stakeholder consultations; 5 alternate sites pre-identified per zone</td>
+    </tr>
+    <tr>
+      <td>Power grid connectivity issues at sites</td>
+      <td style="text-align:center"><span class="badge badge-low">Low</span></td>
+      <td style="text-align:center"><span class="badge badge-high">High</span></td>
+      <td style="text-align:center"><span class="badge badge-med">Moderate</span></td>
+      <td>Pre-survey grid capacity; coordinate with MSEDCL during site selection phase</td>
+    </tr>
+  </tbody>
+</table>
+<div class="center-note">Risk register is a living document — reviewed and updated at every project status meeting by the PM.</div>
+</div>
+</div>
+
+<!-- SLIDE 8: NEW — Stakeholder Analysis -->
+<div class="slide" id="slide-8">
+<div class="slide-header"><span class="q-badge" style="background:#534AB7">Q8</span><span class="slide-title">Stakeholder analysis — identification & engagement</span></div>
+<div class="slide-body">
+<div class="sh-grid">
+  <div class="sh-card" style="background:#E1F5EE;border-color:#9FE1CB">
+    <h4 style="color:#0F6E56">Startup Founders / Investors</h4>
+    <p>Provide funding and strategic direction. Expect ROI, milestone updates, and timely delivery of the network.</p>
+    <p><strong style="color:#0F6E56">Interest:</strong> High &nbsp;|&nbsp; <strong style="color:#0F6E56">Power:</strong> High</p>
+    <span class="sh-tag" style="background:#9FE1CB;color:#04342C">Manage closely</span>
+  </div>
+  <div class="sh-card" style="background:#E6F1FB;border-color:#B5D4F4">
+    <h4 style="color:#185FA5">PCMC & MSEDCL</h4>
+    <p>Government bodies that grant permits, approve sites, and provide grid connections. Delays here can stall the whole project.</p>
+    <p><strong style="color:#185FA5">Interest:</strong> Medium &nbsp;|&nbsp; <strong style="color:#185FA5">Power:</strong> High</p>
+    <span class="sh-tag" style="background:#B5D4F4;color:#042C53">Keep satisfied</span>
+  </div>
+  <div class="sh-card" style="background:#FAEEDA;border-color:#FAC775">
+    <h4 style="color:#854F0B">EV Owners & General Public</h4>
+    <p>End users of the charging network. Their adoption drives revenue. Concerned about pricing, availability, and ease of use.</p>
+    <p><strong style="color:#854F0B">Interest:</strong> High &nbsp;|&nbsp; <strong style="color:#854F0B">Power:</strong> Low</p>
+    <span class="sh-tag" style="background:#FAC775;color:#412402">Keep informed</span>
+  </div>
+  <div class="sh-card" style="background:#EEEDFE;border-color:#AFA9EC">
+    <h4 style="color:#534AB7">Equipment Vendors & Contractors</h4>
+    <p>Supply charging hardware and carry out civil/electrical work. Reliability of delivery directly affects the project schedule.</p>
+    <p><strong style="color:#534AB7">Interest:</strong> Medium &nbsp;|&nbsp; <strong style="color:#534AB7">Power:</strong> Medium</p>
+    <span class="sh-tag" style="background:#AFA9EC;color:#26215C">Manage closely</span>
+  </div>
+  <div class="sh-card" style="background:#FCEBEB;border-color:#F7C1C1">
+    <h4 style="color:#A32D2D">Project Team</h4>
+    <p>Engineers, IT developers, civil contractors, and admin staff executing the project. Need clear direction and conflict resolution.</p>
+    <p><strong style="color:#A32D2D">Interest:</strong> High &nbsp;|&nbsp; <strong style="color:#A32D2D">Power:</strong> Medium</p>
+    <span class="sh-tag" style="background:#F7C1C1;color:#501313">Manage closely</span>
+  </div>
+  <div class="sh-card" style="background:#EAF3DE;border-color:#C0DD97">
+    <h4 style="color:#3B6D11">Local Residents & RWAs</h4>
+    <p>Community groups near proposed station sites. Can raise objections on noise, space, and aesthetics if not engaged early.</p>
+    <p><strong style="color:#3B6D11">Interest:</strong> Low &nbsp;|&nbsp; <strong style="color:#3B6D11">Power:</strong> Low</p>
+    <span class="sh-tag" style="background:#C0DD97;color:#173404">Monitor</span>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 9: NEW — WBS -->
+<div class="slide" id="slide-9">
+<div class="slide-header"><span class="q-badge" style="background:#185FA5">Q9</span><span class="slide-title">Work breakdown structure (WBS)</span></div>
+<div class="slide-body" style="overflow-x:auto">
+<div class="wbs-root">
+  <div class="wbs-top">EV Charging Network — Pune</div>
+  <div class="wbs-line-v"></div>
+  <div class="wbs-row">
+    <div class="wbs-branch">
+      <div class="wbs-branch-line"></div>
+      <div class="wbs-node" style="background:#E1F5EE;color:#0F6E56;border-color:#9FE1CB">1. Initiation</div>
+      <div class="wbs-sub">
+        <div class="wbs-leaf">1.1 Project charter</div>
+        <div class="wbs-leaf">1.2 Feasibility study</div>
+        <div class="wbs-leaf">1.3 Stakeholder register</div>
+        <div class="wbs-leaf">1.4 Funding approval</div>
+      </div>
+    </div>
+    <div class="wbs-branch">
+      <div class="wbs-branch-line"></div>
+      <div class="wbs-node" style="background:#E6F1FB;color:#185FA5;border-color:#B5D4F4">2. Planning</div>
+      <div class="wbs-sub">
+        <div class="wbs-leaf">2.1 WBS & Gantt chart</div>
+        <div class="wbs-leaf">2.2 Site selection</div>
+        <div class="wbs-leaf">2.3 Vendor selection</div>
+        <div class="wbs-leaf">2.4 Risk register</div>
+      </div>
+    </div>
+    <div class="wbs-branch">
+      <div class="wbs-branch-line"></div>
+      <div class="wbs-node" style="background:#FAEEDA;color:#854F0B;border-color:#FAC775">3. Execution</div>
+      <div class="wbs-sub">
+        <div class="wbs-leaf">3.1 Civil & electrical work</div>
+        <div class="wbs-leaf">3.2 Equipment installation</div>
+        <div class="wbs-leaf">3.3 App & software dev</div>
+        <div class="wbs-leaf">3.4 Staff training</div>
+      </div>
+    </div>
+    <div class="wbs-branch">
+      <div class="wbs-branch-line"></div>
+      <div class="wbs-node" style="background:#FCEBEB;color:#A32D2D;border-color:#F7C1C1">4. Monitoring</div>
+      <div class="wbs-sub">
+        <div class="wbs-leaf">4.1 Progress tracking</div>
+        <div class="wbs-leaf">4.2 Budget monitoring</div>
+        <div class="wbs-leaf">4.3 Quality audits</div>
+        <div class="wbs-leaf">4.4 Stakeholder reports</div>
+      </div>
+    </div>
+    <div class="wbs-branch">
+      <div class="wbs-branch-line"></div>
+      <div class="wbs-node" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">5. Closure</div>
+      <div class="wbs-sub">
+        <div class="wbs-leaf">5.1 Testing & UAT</div>
+        <div class="wbs-leaf">5.2 Regulatory sign-off</div>
+        <div class="wbs-leaf">5.3 Handover to ops</div>
+        <div class="wbs-leaf">5.4 Lessons learned</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="center-note" style="margin-top:14px">WBS breaks the entire project into manageable work packages — each leaf node is assigned to a specific team member with a deadline and budget.</div>
+</div>
+</div>
+
+<!-- SLIDE 10: Summary -->
+<div class="slide" id="slide-10">
+<div class="slide-header"><span class="q-badge" style="background:#534AB7">Summary</span><span class="slide-title">Key takeaways — all questions</span></div>
+<div class="slide-body">
+<div class="summary-grid">
+  <div class="summary-card"><span class="sq">Q1</span><h4>Project vs operations</h4><p>Launching the EV network = project (temporary). Daily station upkeep = operations (ongoing).</p></div>
+  <div class="summary-card"><span class="sq">Q2</span><h4>Triple constraints</h4><p>Scope: 50 stations | Time: 18 months | Cost: ₹5 Cr — all three must be balanced simultaneously.</p></div>
+  <div class="summary-card"><span class="sq">Q3</span><h4>Project life cycle</h4><p>Initiation → Planning → Execution → Closure, with defined entry & exit criteria for each phase.</p></div>
+  <div class="summary-card"><span class="sq">Q4</span><h4>PM role</h4><p>Manages scope, schedule, cost, risk, communication and team leadership throughout the project.</p></div>
+  <div class="summary-card"><span class="sq">Q5</span><h4>Matrix structure</h4><p>Dual reporting to PM & functional manager enables flexibility but can create priority conflicts.</p></div>
+  <div class="summary-card"><span class="sq">Q6</span><h4>Conflict resolution</h4><p>Resource, regulatory, stakeholder, budget & schedule conflicts each require structured resolution strategies.</p></div>
+  <div class="summary-card"><span class="sq" style="background:#FCEBEB;color:#A32D2D">Q7</span><h4>Risk register</h4><p>6 key risks identified with probability, impact ratings, and mitigation plans — reviewed at every meeting.</p></div>
+  <div class="summary-card"><span class="sq" style="background:#EEEDFE;color:#534AB7">Q8</span><h4>Stakeholder analysis</h4><p>6 stakeholder groups mapped by interest & power — each managed with a tailored engagement strategy.</p></div>
+  <div class="summary-card"><span class="sq" style="background:#E6F1FB;color:#185FA5">Q9</span><h4>WBS</h4><p>Project broken into 5 phases, 20 work packages — each assigned to a team member with clear ownership.</p></div>
+</div>
+<div class="center-note" style="margin-top:12px">Thank you! Smart EV Charging Network, Pune — Project Management Case Study &nbsp;·&nbsp; Group of 10</div>
+</div>
+</div>
+
+<div class="nav">
+  <button id="prev-btn" onclick="navigate(-1)" disabled>← Prev</button>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+    <div class="slide-dots" id="dots"></div>
+    <span class="slide-num" id="slide-num">1 / 11</span>
+  </div>
+  <button id="next-btn" onclick="navigate(1)">Next →</button>
+</div>
+</div>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const dotsContainer=document.getElementById('dots');
+const slideNum=document.getElementById('slide-num');
+const prevBtn=document.getElementById('prev-btn');
+const nextBtn=document.getElementById('next-btn');
+let current=0;
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=()=>goTo(i);
+  dotsContainer.appendChild(d);
+});
+function goTo(n){
+  slides[current].classList.remove('active');
+  document.querySelectorAll('.dot')[current].classList.remove('active');
+  current=n;
+  slides[current].classList.add('active');
+  document.querySelectorAll('.dot')[current].classList.add('active');
+  slideNum.textContent=(current+1)+' / '+slides.length;
+  prevBtn.disabled=current===0;
+  nextBtn.disabled=current===slides.length-1;
+}
+function navigate(dir){goTo(current+dir);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'&&current<slides.length-1)navigate(1);
+  if(e.key==='ArrowLeft'&&current>0)navigate(-1);
 });
 </script>
